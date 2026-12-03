@@ -38,6 +38,7 @@ kt_tuner_logs/
 
 # ── Training: large generated datasets ──────────────────────────────────────
 training/features/
+training/dataset.npz
 training/features_compact/
 training/features_new_jason/
 training/dataset.npz
