@@ -283,9 +283,9 @@ Order in the code: extraction (shoulder normalization, 30 frames) -> compact_fea
 inside each fold: validation split, then augmentation and mirroring of the training
 part only. The letter's "normalize -> augment -> derive" is wrong.
 
-Extraction, read from archive/round1/code/extraction.py. Its README calls it a stale
-copy of the canonical one in the bisindo_project repo, so the measured lines below
-are the evidence and the rest should be checked against that repo:
+Extraction, read from archive/round1/code/extraction.py. Person 1 diffed it against the
+canonical bisindo_project/extraction.py: same logic, only class-folder names, whitespace
+and a final call to derive the compact features differ.
 - Per frame, c = midpoint of pose 11 and 12 and s = 3D distance between them, from
   the raw MediaPipe output. Every pose, face and hand landmark becomes (v - c) / s,
   in x, y and z.

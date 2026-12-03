@@ -1,10 +1,10 @@
-# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4, X5
+# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B8, B10, X4, X5
 
 All numbers are in `report.md` next to this file. `revision_analysis.py` writes it from saved results. It does not train anything.
 
 Data: `dataset.npz` was rebuilt from the same `features` folder that is on the team Google Drive (same 4,628 files in all 40 classes). It reproduces the labels of all 16 paper folds exactly.
 
-Status: A1, A10b, A6a, the A6b/B6 table, the A7b probe, the A9 check, B10 and X4 are final. The X5 figure waits for seaborn. A4 and A5 come from the single paper run for now. When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
+Status: A1, A10b, A6a, the A6b/B6 table, the A7b probe, the A9 check, B8, B10, X4 and X5 are final. A4 and A5 come from the single paper run for now. When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
 
 ## A1 (Person 2, row 1)
 
@@ -89,7 +89,14 @@ All of it is in `report.md`: the 74 face landmark ids, the formulas for Blocks B
 
 - Fig. 5: `ablation_bisindo_D_v2.png` (and `.pdf`) in `training/`. Same look as the published figure, y-axis from 0, the "+7.63 pp" label removed.
 - Numbers for the text (held-out signer D): A 74.97% -> AB 71.76% is **-3.22 pp** (59 sequences of 1,834). AB -> ABC is +10.85 pp. ABC -> ABCD is -0.05 pp (1 sequence).
-- Fig. 6: `phase2_confusion_v2.png` with the title "Confusion Matrix: ABC configuration". Not made yet: it needs seaborn, which Person 1's laptop lacks. Anyone with seaborn can run `python revision_figures.py` in `training/`.
+- Fig. 6: `phase2_confusion_v2.png` (and `.pdf`) in `training/`, title "Confusion Matrix: ABC configuration". Nothing else changed.
+
+## B8 (Reviewer B 8): recording sessions
+
+- No session or date information survives for any signer. The `.npy` names hold only a take number per word. Only Signer A's videos exist (Person 1's copy of `bisindo_project`).
+- Signer A's clips carry no recording date. They were written by an ffmpeg-based cutter, so their file dates are cutting dates (11 to 12 April 2026, and 7 May for Saya).
+- Signer A filmed each word as one continuous video and then cut it into takes. Seven of these uncut videos (50 to 133 s) are still in the data folders. They are the 7 "unclassifiable" files that `prepare_features` drops.
+- So the takes of a word are consecutive recordings, and the 80/10/10 split puts takes from the same recording in both training and test. Use the letter's fallback text and add this sentence. The 98.64% is an upper bound for seen-signer accuracy.
 
 ## Other code facts the writers need
 
