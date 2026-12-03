@@ -93,12 +93,13 @@ All of it is in `report.md`: the 74 face landmark ids, the formulas for Blocks B
 
 ## B8 (Reviewer B 8): recording sessions
 
-- The `.npy` names hold only a take number per word, with no date or session.
-- Signers A and C (reported by the signers): each recorded everything on one day, starting and stopping the camera for each take. So each is a single session.
-- Signer B: answer pending.
-- Signer D: taken from a Kaggle dataset. Its session structure is whatever that dataset documents.
-- A session-disjoint split is impossible for A and C, because each has only one session. Use the letter's fallback text. Describe the sessions as above. The 98.64% is an upper bound for seen-signer accuracy.
-- Side facts from Signer A's videos (Person 1's copy of `bisindo_project`): the clips carry no recording date. Their file dates are cutting dates (11 to 12 April 2026, and 7 May for Saya). The folder also holds 7 longer single-word videos (50 to 133 s). These are the 7 "unclassifiable" files that `prepare_features` drops, so they do not affect any result.
+Signer letters here are the code's and the paper's (set by filename): A = `21.npy`, B = `ApaKabar-0041.npy`, C = `Apa Kabar_001.npy`, D = `BISINDO_...`.
+
+- **Signer A (verified from the original videos):** one session. All 40 words were filmed on 8 April 2026 between 11:36 and 14:38 (UTC+7), one continuous video per word (39 to 133 s, 1280x720, 60 fps). The takes of each word were signed in a row and cut out later (11 to 12 April, Saya re-cut on 7 May). Each clip's position in its source video follows its take number. The MP4 creation times give the dates. The originals are in Person 1's copy of `bisindo_project/raw`.
+- **The other two non-native signers (reported by them):** each recorded everything on one day, starting and stopping the camera for each take. One session each.
+- **Signer D:** one native signer, from a Kaggle dataset. Its session structure is whatever that dataset documents.
+- A session-disjoint split is impossible for A, B and C, because each has only one session. Use the letter's fallback text and describe the sessions as above. Add that takes of a word were recorded one after another, so the 80/10/10 split puts neighbouring takes of the same word and signer in both training and test. The 98.64% is an upper bound for seen-signer accuracy.
+- Side fact: 7 of Signer A's uncut videos also sit in the data folders. They are the 7 "unclassifiable" files that `prepare_features` drops, so they do not affect any result.
 
 ## Other code facts the writers need
 
