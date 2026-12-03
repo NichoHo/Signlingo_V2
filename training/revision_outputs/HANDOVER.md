@@ -93,10 +93,10 @@ All of it is in `report.md`: the 74 face landmark ids, the formulas for Blocks B
 
 ## B8 (Reviewer B 8): recording sessions
 
-- No session or date information survives for any signer. The `.npy` names hold only a take number per word. Only Signer A's videos exist (Person 1's copy of `bisindo_project`).
+- The `.npy` names hold only a take number per word, with no date or session. Person 1's copy of `bisindo_project` holds only Signer A's videos. The videos of signers B, C and D are not checked yet (asked from their owners).
 - Signer A's clips carry no recording date. They were written by an ffmpeg-based cutter, so their file dates are cutting dates (11 to 12 April 2026, and 7 May for Saya).
 - Signer A filmed each word as one continuous video and then cut it into takes. Seven of these uncut videos (50 to 133 s) are still in the data folders. They are the 7 "unclassifiable" files that `prepare_features` drops.
-- So the takes of a word are consecutive recordings, and the 80/10/10 split puts takes from the same recording in both training and test. Use the letter's fallback text and add this sentence. The 98.64% is an upper bound for seen-signer accuracy.
+- So for Signer A, the takes of a word are consecutive recordings, and the 80/10/10 split puts takes from the same recording in both training and test. Until B, C and D are checked, say this for Signer A only. Use the letter's fallback text. The 98.64% is an upper bound for seen-signer accuracy.
 
 ## Other code facts the writers need
 
