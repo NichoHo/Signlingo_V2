@@ -93,10 +93,12 @@ All of it is in `report.md`: the 74 face landmark ids, the formulas for Blocks B
 
 ## B8 (Reviewer B 8): recording sessions
 
-- The `.npy` names hold only a take number per word, with no date or session. Person 1's copy of `bisindo_project` holds only Signer A's videos. The videos of signers B, C and D are not checked yet (asked from their owners).
-- Signer A's clips carry no recording date. They were written by an ffmpeg-based cutter, so their file dates are cutting dates (11 to 12 April 2026, and 7 May for Saya).
-- Signer A filmed each word as one continuous video and then cut it into takes. Seven of these uncut videos (50 to 133 s) are still in the data folders. They are the 7 "unclassifiable" files that `prepare_features` drops.
-- So for Signer A, the takes of a word are consecutive recordings, and the 80/10/10 split puts takes from the same recording in both training and test. Until B, C and D are checked, say this for Signer A only. Use the letter's fallback text. The 98.64% is an upper bound for seen-signer accuracy.
+- The `.npy` names hold only a take number per word, with no date or session.
+- Signers A and C (reported by the signers): each recorded everything on one day, starting and stopping the camera for each take. So each is a single session.
+- Signer B: answer pending.
+- Signer D: taken from a Kaggle dataset. Its session structure is whatever that dataset documents.
+- A session-disjoint split is impossible for A and C, because each has only one session. Use the letter's fallback text. Describe the sessions as above. The 98.64% is an upper bound for seen-signer accuracy.
+- Side facts from Signer A's videos (Person 1's copy of `bisindo_project`): the clips carry no recording date. Their file dates are cutting dates (11 to 12 April 2026, and 7 May for Saya). The folder also holds 7 longer single-word videos (50 to 133 s). These are the 7 "unclassifiable" files that `prepare_features` drops, so they do not affect any result.
 
 ## Other code facts the writers need
 
