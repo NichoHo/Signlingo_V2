@@ -1,5 +1,5 @@
 # ============================================================
-# JOIV revision, Person 1: A1, A10b, A4, A5, A6a
+# JOIV revision, Person 1: A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4
 # ============================================================
 # Reads saved artifacts only. Nothing here trains a model. Run from training/:
 #
@@ -12,16 +12,34 @@
 #                        table below is computed from the seed runs instead of
 #                        the single paper run, with mean +/- SD across seeds.
 #   run_ablation.ipynb   its augmentation cell is executed as-is for A10b
+#   features/ or ../features   OPTIONAL, the raw (30, 447) tree. A6b/B6 and the
+#                        A9 check need it; without it those two sections say
+#                        "skipped". compact_features and prepare_features are
+#                        re-run on it in memory (plots stubbed, nothing written
+#                        outside revision_outputs/).
 #
-# Output: revision_outputs/report.md and revision_outputs/a4_per_class.csv
+# Output: revision_outputs/report.md, a4_per_class.csv, b6_class_signer.csv,
+#         b6_dropped.csv
+import contextlib
+import csv
+import io
 import json
 import os
+import re
+import tempfile
 import warnings
+from unittest import mock
 
 import numpy as np
 from scipy.stats import binomtest
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)   # nanmean of empty rows
+warnings.filterwarnings("ignore", category=ConvergenceWarning)  # A7b probe, same max_iter as prepare_features
 
 OUT_DIR = "revision_outputs"
 SEEDS_PATH = "phase2_seeds.json"
@@ -76,7 +94,7 @@ for a in ARMS:
     for s in SIGNERS:
         corr[a][g == s] = np.mean([p == y[g == s] for p in preds[a][s]], axis=0)
 
-out("# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a)")
+out("# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4)")
 out()
 out("Source of predictions: %s." % source)
 out("dataset.npz labels match all 16 saved folds exactly.")
@@ -345,7 +363,319 @@ out()
 out("Pose not detected in %d of %d frames. (An undetected pose frame would turn into a"
     % ((~pose).sum(), pose.size))
 out("random unit vector in augmented copies, so this count must stay 0 for B10.)")
+out()
+
+
+# ============================================================
+# Shared: run the real notebook cells instead of copying their logic
+# ============================================================
+def nb_cell(path, marker):
+    cells = json.load(open(path, encoding="utf8"))["cells"]
+    return next("".join(c["source"]) for c in cells if marker in "".join(c["source"]))
+
+
+cf = {"np": np, "os": os, "json": json}                   # compact_features namespace
+with contextlib.redirect_stdout(io.StringIO()):
+    for m in ("# 0 -- Config", "# 1 -- The derivation", "# 2 -- Self-check"):
+        exec(nb_cell("compact_features.ipynb", m), cf)
+RAW_DIR = next((p for p in ("features", os.path.join("..", "features")) if os.path.isdir(p)), None)
+fnames = d["filenames"].astype(str)
+
+# ============================================================
+# A6b / B6 -- Sequences per class and signer, before and after balancing
+# ============================================================
+# Re-derives the compact features from the raw tree and runs prepare_features'
+# load, de-duplicate and balance cells on them, in memory. Plotting is stubbed,
+# so no saved figure is overwritten. The result must equal dataset.npz exactly,
+# which proves these counts describe the dataset the paper trained on.
+out("## A6b / B6. Sequences per class and signer, before and after balancing")
+out()
+if RAW_DIR is None:
+    out("Skipped: needs the raw features/ tree (gitignored, on the team Drive).")
+    out()
+else:
+    stub = mock.MagicMock()
+    stub.subplots.side_effect = lambda *a, **k: (mock.MagicMock(), mock.MagicMock())
+    pf = {"np": np, "os": os, "re": re, "plt": stub, "sns": stub,
+          "NearestNeighbors": NearestNeighbors}
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        cf.update(SRC_DIR=RAW_DIR, DST_DIR=tmp, FORCE=True)
+        exec(nb_cell("compact_features.ipynb", "# 3 -- Derive every sequence"), cf)
+        exec(nb_cell("prepare_features.ipynb", "# 0 -- Config"), pf)
+        pf["DATA_DIR"] = tmp
+        exec(nb_cell("prepare_features.ipynb", "# 1 -- Load and assign signers"), pf)
+        exec(nb_cell("prepare_features.ipynb", "# 2 -- De-duplicate"), pf)
+        fn_dedup = pf["fn"].astype(str)
+        dup_of = {str(pf["f_raw"][i]): str(pf["f_raw"][pf["find"](int(i))])
+                  for i in np.flatnonzero(~pf["keep"])}
+        exec(nb_cell("prepare_features.ipynb", "# 4 -- Balance"), pf)
+    assert np.array_equal(pf["fn"].astype(str), fnames), \
+        "re-running prepare_features on %s does not give dataset.npz's files" % RAW_DIR
+    assert np.allclose(pf["X"], d["X"], atol=1e-6), "re-derived features differ from dataset.npz"
+
+    signer_of = {c + "/" + f: pf["classify_signer"](f)
+                 for c in sorted(os.listdir(RAW_DIR)) if os.path.isdir(os.path.join(RAW_DIR, c))
+                 for f in os.listdir(os.path.join(RAW_DIR, c)) if f.endswith(".npy")}
+
+    def count(files):
+        m = np.zeros((len(classes), len(SIGNERS)), dtype=int)
+        for f in files:
+            if signer_of[f] in SIGNERS:
+                m[classes.index(f.split("/")[0]), SIGNERS.index(signer_of[f])] += 1
+        return m
+
+    raw_m, dedup_m, final_m = count(signer_of), count(fn_dedup), count(fnames)
+    assert np.array_equal(final_m, [[((y == ci) & (g == s)).sum() for s in SIGNERS]
+                                    for ci in range(len(classes))])
+    unk = sorted(f for f, s in signer_of.items() if s not in SIGNERS)
+    balanced_out = sorted(set(fn_dedup) - set(fnames))
+
+    with open(os.path.join(OUT_DIR, "b6_class_signer.csv"), "w", newline="", encoding="utf8") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(["class"] + ["%s_%s" % (SHORT[s], st) for s in SIGNERS
+                                 for st in ("raw", "dedup", "final")]
+                    + ["total_raw", "total_dedup", "total_final"])
+        for ci, cname in enumerate(classes):
+            wr.writerow([cname] + [m[ci, si] for si in range(len(SIGNERS))
+                                   for m in (raw_m, dedup_m, final_m)]
+                        + [raw_m[ci].sum(), dedup_m[ci].sum(), final_m[ci].sum()])
+    with open(os.path.join(OUT_DIR, "b6_dropped.csv"), "w", newline="", encoding="utf8") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(["file", "signer", "reason", "duplicate_of"])
+        for f in unk:
+            wr.writerow([f, "unknown", "filename matches no signer convention", ""])
+        for f in sorted(dup_of):
+            wr.writerow([f, SHORT[signer_of[f]], "near-duplicate", dup_of[f]])
+        for f in balanced_out:
+            wr.writerow([f, SHORT[signer_of[f]], "balancing (class above %d)" % pf["MAX_SAMPLES"], ""])
+
+    out("Re-running compact_features and prepare_features on %s reproduces dataset.npz" % RAW_DIR)
+    out("exactly (same %d files, same features). Full per-stage table: b6_class_signer.csv." % N)
+    out("Every dropped file with its reason: b6_dropped.csv.")
+    out()
+    out("| signer | files recorded | near-duplicates removed | dropped by balancing | in dataset |")
+    out("|---|---|---|---|---|")
+    for si, s in enumerate(SIGNERS):
+        out("| %s%s | %d | %d | %d | %d |"
+            % (SHORT[s], " (native)" if s == NATIVE else "", raw_m[:, si].sum(),
+               raw_m[:, si].sum() - dedup_m[:, si].sum(),
+               dedup_m[:, si].sum() - final_m[:, si].sum(), final_m[:, si].sum()))
+    out("| unclassifiable filename | %d | | | 0 |" % len(unk))
+    out("| total | %d | %d | %d | %d |" % (len(signer_of), len(dup_of), len(balanced_out), N))
+    out()
+    out("Unclassifiable files (dropped before de-duplication): " + ", ".join(unk) + ".")
+    out("Balancing fills each class round-robin over the signers up to %d, so it only"
+        % pf["MAX_SAMPLES"])
+    out("removes sequences from classes that had more than %d after de-duplication."
+        % pf["MAX_SAMPLES"])
+    out()
+    out("Per class, recorded -> in dataset (after de-duplication and balancing):")
+    out()
+    out("| class | " + " | ".join(SHORT[s] for s in SIGNERS) + " | total |")
+    out("|---" * (len(SIGNERS) + 2) + "|")
+    for ci, cname in enumerate(classes):
+        out("| %s | " % cname
+            + " | ".join("%d -> %d" % (raw_m[ci, si], final_m[ci, si]) for si in range(len(SIGNERS)))
+            + " | %d -> %d |" % (raw_m[ci].sum(), final_m[ci].sum()))
+    out()
+    out("Native signer's share of the training signers in each LOSO fold (before the")
+    out("validation split):")
+    out()
+    out("| held-out signer | training sequences | from native signer D |")
+    out("|---|---|---|")
+    for s in SIGNERS:
+        tr = g != s
+        out("| %s | %d | %s%% |" % (SHORT[s], tr.sum(), pct((g[tr] == NATIVE).mean())))
+    out()
+
+# ============================================================
+# A9 -- Is Block A the 447 set's own hand coordinates?
+# ============================================================
+# Also loads what B10 measures on the raw arrays (shoulder normalization, padding).
+FE, DR = cf["FACE_END"], cf["DIM_RAW"]
+out("## A9. Block A vs the hands of the 447-dimensional set")
+out()
+if RAW_DIR is None:
+    out("Skipped: needs the raw features/ tree.")
+    out()
+    raw_checks = None
+else:
+    hands_raw, sh, pad = [], [], []
+    for f in fnames:
+        a = np.load(os.path.join(RAW_DIR, f))
+        hands_raw.append(a[:, FE:DR])
+        sh.append(a[:, 33:39])                                 # pose 11 and 12, xyz
+        same = np.all(a[1:] == a[:-1], axis=1)                 # frame t+1 == frame t
+        pad.append(int(np.argmin(same[::-1])) if not same.all() else len(same))
+    hands_raw = np.asarray(hands_raw, dtype=np.float32)
+    sh = np.asarray(sh)
+    pad = np.asarray(pad)
+    a_equal = np.array_equal(X[..., 0:126], hands_raw)
+    out("- Block A equals columns %d:%d (both hands) of the raw 447 set in all %d sequences: %s."
+        % (FE, DR, N, "yes, bit for bit" if a_equal else "NO"))
+    out("- So the A arm (%s%% macro LOSO) trains on exactly the 447 set's hand coordinates."
+        % pct(macro["A_hands"]))
+    out("- Caution for the letter: the 41.3% baseline came from the Round 1 code")
+    out("  (archive/round1/results/loso_results.json), which trained a GRU 32 -> 256 with other")
+    out("  augmentation and balancing. A vs 41.3% mixes the feature change with the harness")
+    out("  change. Control (i) runs in the Round 2 harness and avoids that.")
+    out()
+    raw_checks = (sh, pad)
+
+# ============================================================
+# A7b -- Signer-identification probe, one block at a time
+# ============================================================
+# Same probe as prepare_features cell 5 (the separability gate): split by
+# sequence (70/30, stratified by signer, random_state 42), every 3rd frame,
+# frames pooled, StandardScaler + LogisticRegression(max_iter=1000). Reproducing
+# the stored gate numbers below proves the probe is the same one.
+s_tr, s_te = train_test_split(np.arange(N), test_size=0.3, stratify=g, random_state=42)
+STRIDE = 3
+
+
+def by_frame(idx, cols):
+    P = X[idx][:, ::STRIDE, cols]
+    return P.reshape(-1, P.shape[-1]), np.repeat(g[idx], P.shape[1])
+
+
+def by_sequence(idx, cols):
+    P = X[idx][..., cols]
+    return np.concatenate([P.mean(axis=1), P.std(axis=1)], axis=1), g[idx]
+
+
+def probe(cols, featurize):
+    F_tr, t_tr = featurize(s_tr, cols)
+    F_te, t_te = featurize(s_te, cols)
+    sc = StandardScaler().fit(F_tr)
+    clf = LogisticRegression(max_iter=1000).fit(sc.transform(F_tr), t_tr)
+    return clf.score(sc.transform(F_te), t_te)
+
+
+gate = json.load(open("dataset_meta.json"))["signer_separability_by_arm"]
+repro = {}
+for arm_, cut_ in (("A_hands", 126), ("ABCD_facial", 146)):
+    repro[arm_] = probe(slice(0, cut_), by_frame)
+    assert abs(repro[arm_] - gate[arm_]) < 0.005, "probe differs from prepare_features (%s: %.4f vs %.4f)" \
+        % (arm_, repro[arm_], gate[arm_])
+
+BLOCKS = [("A hands", slice(0, 126)), ("B articulator pose", slice(126, 139)),
+          ("C head posture", slice(139, 142)), ("D facial ratios", slice(142, 146))]
+base = np.max(np.unique(g[s_te], return_counts=True)[1]) / len(s_te)
+out("## A7b. Signer-identification probe, one block alone")
+out()
+out("Predict the signer (4 classes) from one block. Same probe as the prepare_features")
+out("separability gate: split by sequence 70/30 stratified by signer, every 3rd frame,")
+out("frames pooled, standardized, logistic regression. It reproduces the gate's stored")
+out("numbers within 0.5 pp: A_hands %s%% here vs %s%% stored, ABCD %s%% vs %s%% (the small gap"
+    % (pct(repro["A_hands"]), pct(gate["A_hands"]), pct(repro["ABCD_facial"]), pct(gate["ABCD_facial"])))
+out("is the scikit-learn version).")
+out("The sequence-level column describes each sequence by the mean and SD of every")
+out("feature over its 30 frames. That removes the per-frame handicap of block A, whose")
+out("values are zero in frames where a hand is not detected.")
+out()
+out("| block alone | dims | frame-level accuracy % | sequence-level accuracy % |")
+out("|---|---|---|---|")
+for name, cols in BLOCKS:
+    out("| %s | %d | %s | %s |" % (name, cols.stop - cols.start, pct(probe(cols, by_frame)),
+                                  pct(probe(cols, by_sequence))))
+out("| majority class (signer D) | | %s | %s |" % (pct(base), pct(base)))
+out()
+
+# ============================================================
+# B10 -- Reproducibility facts for the appendix
+# ============================================================
+out("## B10. Facts for the reproducibility appendix")
+out()
+out("Order in the code: extraction (shoulder normalization, 30 frames) -> compact_features")
+out("(derive blocks B, C, D) -> prepare_features (de-duplicate, balance) -> run_ablation,")
+out("inside each fold: validation split, then augmentation and mirroring of the training")
+out("part only. The letter's \"normalize -> augment -> derive\" is wrong.")
+out()
+out("Extraction, read from archive/round1/code/extraction.py. Its README calls it a stale")
+out("copy of the canonical one in the bisindo_project repo, so the measured lines below")
+out("are the evidence and the rest should be checked against that repo:")
+out("- Per frame, c = midpoint of pose 11 and 12 and s = 3D distance between them, from")
+out("  the raw MediaPipe output. Every pose, face and hand landmark becomes (v - c) / s,")
+out("  in x, y and z.")
+out("- An undetected block is stored as zeros: pose 99, face 222, each hand 63 values.")
+out("  (If pose were missing, c = 0 and s = 1. That never happens in this data.)")
+out("- 30 frames per video, sampled at evenly spaced frame indices over the whole video.")
+out("  A video with fewer than 30 frames is padded by repeating its last frame.")
+if raw_checks is not None:
+    sh, pad = raw_checks
+    l_, r_ = sh[..., 0:3], sh[..., 3:6]
+    out("- Measured on the %d raw sequences: max | |p11 - p12| - 1 | = %.1e and max |p11 + p12| ="
+        % (N, np.abs(np.linalg.norm(l_ - r_, axis=-1) - 1).max()))
+    out("  %.1e, so the shoulders sit at +/-0.5 of a unit vector as described."
+        % np.abs(l_ + r_).max())
+    out("- Sequences ending in repeated identical frames (padding): %d of %d, median %d"
+        % ((pad > 0).sum(), N, np.median(pad[pad > 0]) if (pad > 0).any() else 0))
+    out("  repeated frames among those.")
+out()
+ids = cf["SELECTED_FACE_IDS"]
+assert len(ids) == 74 and len(cf["_FACE_SORTED"]) == 74
+out("The 74 face-mesh landmarks (stored in ascending id order):")
+for name_, part in (("lips (38)", ids[0:38]), ("eyebrows (16)", ids[38:54]),
+                    ("cheek, first side (10)", ids[54:64]), ("cheek, second side (10)", ids[64:74])):
+    out("- %s: %s" % (name_, ", ".join(str(i) for i in part)))
+out("Only 20 of them are used by any derived feature (lips 13, 14, 61, 291 and the 16")
+out("eyebrow points). The cheeks only enter the raw 447 set.")
+out()
+out("Formulas (derive_frame in compact_features). p_k = pose landmark k, f_k = face-mesh")
+out("landmark k, all shoulder-normalized. |.|_2D uses x and y only.")
+out("- Block A (126): left hand 21 x (x, y, z), then right hand, copied from the 447 set.")
+out("- Block B (13): u(a, b) = (p_b - p_a) / |p_b - p_a| in 3D for (11, 13) left upper arm,")
+out("  (13, 15) left forearm, (12, 14) right upper arm, (14, 16) right forearm = 12 values.")
+out("  Shoulder tilt = atan2(y11 - y12, x11 - x12). The letter says \"upper-arm unit vectors")
+out("  and shoulder-tilt angle\": the forearm vectors are missing there.")
+out("- Block C (3): io = |p2 - p5|_2D (pose eyes). Roll = atan2(y2 - y5, x2 - x5).")
+out("  Yaw = (x0 - (x7 + x8) / 2) / |p7 - p8|_2D. Pitch = (y0 - (y2 + y5) / 2) / io.")
+out("- Block D (4): mouth aperture = |y(f14) - y(f13)| / io. Mouth width = |f291 - f61|_2D / io.")
+out("  Brow raise L = (y2 - mean y of f276, 282, 283, 285, 295, 300, 334, 336) / io.")
+out("  Brow raise R = (y5 - mean y of f46, 52, 53, 55, 65, 70, 105, 107) / io.")
+out()
+out("Missing landmarks:")
+out("- Undetected pose: B, C and D are all 0. io below 1e-6: C and D are 0. Ear distance")
+out("  below 1e-6: yaw is 0. Undetected face: D is 0. A limb of length below 1e-6: its unit")
+out("  vector is 0. Undetected hand: its 63 values stay 0. No division by zero can occur.")
+out("- Measured in dataset.npz: %d non-finite values. Frames with a zero block, of %d:"
+    % ((~np.isfinite(X)).sum(), lh.size))
+out("  pose %d, face %d, left hand %d, right hand %d."
+    % ((~pose).sum(), (~face_ok).sum(), (~lh).sum(), (~rh).sum()))
+# Propagation through augmentation, measured with the real augment_sequence
+# (ns from A10b; its Face Shift range was zeroed there, which does not touch block A).
+no_lh = np.flatnonzero(~lh.any(axis=1))[0]                     # left hand absent in all 30 frames
+aug_lh = ns["augment_sequence"](X[no_lh], np.random.default_rng(1))[:, 0:63]
+out("- In augmented training copies, zero-filled values do not stay zero: Gaussian noise")
+out("  is added to every value. Measured on a sequence with no left hand at all, the")
+out("  augmented left-hand values have SD %.4f (NOISE_STD = %.3f). Rotation and scaling"
+    % (aug_lh.std(), ns["NOISE_STD"]))
+out("  keep zeros at zero. Time resampling interpolates between neighbouring frames, so")
+out("  at the edge of a detection gap a hand is blended toward zero. Face Shift adds its")
+out("  offset to block D even in the rare frames without a face.")
+out()
+
+# ============================================================
+# X4 -- Numbers for the Fig. 5 text (native fold, paper run)
+# ============================================================
+out("## X4. Fig. 5 numbers (held-out signer D, paper run)")
+out()
+out("| arm | correct of %d | accuracy %% | change vs previous arm |" % n_fold[NATIVE])
+out("|---|---|---|---|")
+prev_ = None
+for a in ARMS:
+    acc_ = p2["arms"][a]["folds"][NATIVE]["accuracy"]
+    k_ = int(round(acc_ * n_fold[NATIVE]))
+    out("| %s | %d | %s | %s |" % (a, k_, pct(acc_), "" if prev_ is None else
+                                   "%+.2f pp (%+d of %d)" % (100 * (acc_ - prev_[0]), k_ - prev_[1],
+                                                            n_fold[NATIVE])))
+    prev_ = (acc_, k_)
+out()
+out("The step changes are computed from sequence counts, so A -> AB is -3.22 pp, not the")
+out("-3.21 pp you get by subtracting the rounded accuracies.")
+out("Redrawn figure with the y-axis from 0: ablation_bisindo_D_v2.png (revision_figures.py).")
 
 with open(os.path.join(OUT_DIR, "report.md"), "w", encoding="utf8") as fh:
     fh.write("\n".join(report) + "\n")
-print("\nWrote %s/report.md and %s/a4_per_class.csv" % (OUT_DIR, OUT_DIR))
+print("\nWrote %s/: report.md, a4_per_class.csv%s"
+      % (OUT_DIR, ", b6_class_signer.csv, b6_dropped.csv" if RAW_DIR else ""))

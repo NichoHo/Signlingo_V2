@@ -1,4 +1,4 @@
-# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a)
+# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4)
 
 Source of predictions: phase2_results.json, single run (no seed repetitions yet).
 dataset.npz labels match all 16 saved folds exactly.
@@ -173,3 +173,174 @@ misclassified ones in 64.17% (n = 487 correct, 313 wrong).
 
 Pose not detected in 0 of 132000 frames. (An undetected pose frame would turn into a
 random unit vector in augmented copies, so this count must stay 0 for B10.)
+
+## A6b / B6. Sequences per class and signer, before and after balancing
+
+Re-running compact_features and prepare_features on ..\features reproduces dataset.npz
+exactly (same 4400 files, same features). Full per-stage table: b6_class_signer.csv.
+Every dropped file with its reason: b6_dropped.csv.
+
+| signer | files recorded | near-duplicates removed | dropped by balancing | in dataset |
+|---|---|---|---|---|
+| A | 977 | 11 | 0 | 966 |
+| B | 813 | 13 | 0 | 800 |
+| C | 811 | 11 | 0 | 800 |
+| D (native) | 2020 | 20 | 166 | 1834 |
+| unclassifiable filename | 7 | | | 0 |
+| total | 4628 | 55 | 166 | 4400 |
+
+Unclassifiable files (dropped before de-duplication): Apa Kabar/apa kabar.npy, Marah/marah-15fps.npy, Selamat Malam/selamat malam.npy, Selamat Pagi/selamat pagi.npy, Selamat Siang/selamat siang.npy, Selamat Sore/selamat sore.npy, Terima Kasih/terima kasih.npy.
+Balancing fills each class round-robin over the signers up to 110, so it only
+removes sequences from classes that had more than 110 after de-duplication.
+
+Per class, recorded -> in dataset (after de-duplication and balancing):
+
+| class | A | B | C | D | total |
+|---|---|---|---|---|---|
+| Apa | 26 -> 26 | 20 -> 20 | 20 -> 20 | 50 -> 44 | 116 -> 110 |
+| Apa Kabar | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Bagaimana | 26 -> 26 | 20 -> 20 | 20 -> 20 | 50 -> 44 | 116 -> 110 |
+| Baik | 22 -> 22 | 20 -> 20 | 20 -> 20 | 50 -> 48 | 112 -> 110 |
+| Belajar | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Berapa | 31 -> 27 | 22 -> 20 | 20 -> 20 | 59 -> 43 | 132 -> 110 |
+| Berdiri | 29 -> 29 | 20 -> 20 | 20 -> 20 | 50 -> 41 | 119 -> 110 |
+| Bingung | 22 -> 22 | 20 -> 20 | 20 -> 20 | 50 -> 48 | 112 -> 110 |
+| Dia | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Dimana | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Duduk | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Halo | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Kalian | 23 -> 23 | 20 -> 20 | 20 -> 20 | 50 -> 47 | 113 -> 110 |
+| Kami | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Kamu | 22 -> 22 | 20 -> 20 | 20 -> 20 | 50 -> 48 | 112 -> 110 |
+| Kapan | 23 -> 23 | 20 -> 20 | 20 -> 20 | 50 -> 47 | 113 -> 110 |
+| Kemana | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Kita | 26 -> 26 | 20 -> 20 | 20 -> 20 | 50 -> 44 | 116 -> 110 |
+| Makan | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Mandi | 27 -> 27 | 20 -> 20 | 20 -> 20 | 50 -> 43 | 117 -> 110 |
+| Marah | 29 -> 27 | 28 -> 20 | 28 -> 20 | 61 -> 43 | 146 -> 110 |
+| Melihat | 29 -> 24 | 23 -> 20 | 23 -> 20 | 50 -> 46 | 125 -> 110 |
+| Membaca | 27 -> 27 | 20 -> 20 | 20 -> 20 | 50 -> 43 | 117 -> 110 |
+| Menulis | 23 -> 23 | 20 -> 20 | 20 -> 20 | 50 -> 47 | 113 -> 110 |
+| Mereka | 21 -> 21 | 20 -> 20 | 20 -> 20 | 50 -> 49 | 111 -> 110 |
+| Minum | 23 -> 23 | 20 -> 20 | 20 -> 20 | 50 -> 47 | 113 -> 110 |
+| Pendek | 22 -> 22 | 20 -> 20 | 20 -> 20 | 50 -> 48 | 112 -> 110 |
+| Ramah | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Sabar | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Saya | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Sedih | 22 -> 22 | 20 -> 20 | 20 -> 20 | 50 -> 48 | 112 -> 110 |
+| Selamat Malam | 26 -> 26 | 20 -> 20 | 20 -> 20 | 50 -> 44 | 116 -> 110 |
+| Selamat Pagi | 23 -> 23 | 20 -> 20 | 20 -> 20 | 50 -> 47 | 113 -> 110 |
+| Selamat Siang | 25 -> 25 | 20 -> 20 | 20 -> 20 | 50 -> 45 | 115 -> 110 |
+| Selamat Sore | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Senang | 24 -> 24 | 20 -> 20 | 20 -> 20 | 50 -> 46 | 114 -> 110 |
+| Siapa | 20 -> 20 | 20 -> 20 | 20 -> 20 | 50 -> 50 | 110 -> 110 |
+| Terima Kasih | 21 -> 21 | 20 -> 20 | 20 -> 20 | 50 -> 49 | 111 -> 110 |
+| Tidur | 20 -> 20 | 20 -> 20 | 20 -> 20 | 50 -> 50 | 110 -> 110 |
+| Tinggi | 26 -> 26 | 20 -> 20 | 20 -> 20 | 50 -> 44 | 116 -> 110 |
+
+Native signer's share of the training signers in each LOSO fold (before the
+validation split):
+
+| held-out signer | training sequences | from native signer D |
+|---|---|---|
+| A | 3434 | 53.41% |
+| B | 3600 | 50.94% |
+| C | 3600 | 50.94% |
+| D | 2566 | 0.00% |
+
+## A9. Block A vs the hands of the 447-dimensional set
+
+- Block A equals columns 321:447 (both hands) of the raw 447 set in all 4400 sequences: yes, bit for bit.
+- So the A arm (68.66% macro LOSO) trains on exactly the 447 set's hand coordinates.
+- Caution for the letter: the 41.3% baseline came from the Round 1 code
+  (archive/round1/results/loso_results.json), which trained a GRU 32 -> 256 with other
+  augmentation and balancing. A vs 41.3% mixes the feature change with the harness
+  change. Control (i) runs in the Round 2 harness and avoids that.
+
+## A7b. Signer-identification probe, one block alone
+
+Predict the signer (4 classes) from one block. Same probe as the prepare_features
+separability gate: split by sequence 70/30 stratified by signer, every 3rd frame,
+frames pooled, standardized, logistic regression. It reproduces the gate's stored
+numbers within 0.5 pp: A_hands 65.57% here vs 65.49% stored, ABCD 94.96% vs 94.95% (the small gap
+is the scikit-learn version).
+The sequence-level column describes each sequence by the mean and SD of every
+feature over its 30 frames. That removes the per-frame handicap of block A, whose
+values are zero in frames where a hand is not detected.
+
+| block alone | dims | frame-level accuracy % | sequence-level accuracy % |
+|---|---|---|---|
+| A hands | 126 | 65.57 | 95.45 |
+| B articulator pose | 13 | 82.18 | 97.58 |
+| C head posture | 3 | 72.09 | 81.52 |
+| D facial ratios | 4 | 65.42 | 90.45 |
+| majority class (signer D) | | 41.67 | 41.67 |
+
+## B10. Facts for the reproducibility appendix
+
+Order in the code: extraction (shoulder normalization, 30 frames) -> compact_features
+(derive blocks B, C, D) -> prepare_features (de-duplicate, balance) -> run_ablation,
+inside each fold: validation split, then augmentation and mirroring of the training
+part only. The letter's "normalize -> augment -> derive" is wrong.
+
+Extraction, read from archive/round1/code/extraction.py. Its README calls it a stale
+copy of the canonical one in the bisindo_project repo, so the measured lines below
+are the evidence and the rest should be checked against that repo:
+- Per frame, c = midpoint of pose 11 and 12 and s = 3D distance between them, from
+  the raw MediaPipe output. Every pose, face and hand landmark becomes (v - c) / s,
+  in x, y and z.
+- An undetected block is stored as zeros: pose 99, face 222, each hand 63 values.
+  (If pose were missing, c = 0 and s = 1. That never happens in this data.)
+- 30 frames per video, sampled at evenly spaced frame indices over the whole video.
+  A video with fewer than 30 frames is padded by repeating its last frame.
+- Measured on the 4400 raw sequences: max | |p11 - p12| - 1 | = 2.2e-16 and max |p11 + p12| =
+  0.0e+00, so the shoulders sit at +/-0.5 of a unit vector as described.
+- Sequences ending in repeated identical frames (padding): 7 of 4400, median 3
+  repeated frames among those.
+
+The 74 face-mesh landmarks (stored in ascending id order):
+- lips (38): 0, 13, 14, 17, 37, 39, 40, 61, 78, 80, 81, 82, 84, 87, 88, 91, 95, 146, 178, 181, 191, 267, 269, 270, 291, 308, 310, 311, 312, 314, 317, 318, 321, 324, 375, 402, 405, 415
+- eyebrows (16): 46, 52, 53, 55, 65, 70, 105, 107, 276, 282, 283, 285, 295, 300, 334, 336
+- cheek, first side (10): 50, 118, 123, 137, 205, 206, 207, 212, 214, 216
+- cheek, second side (10): 280, 347, 352, 366, 425, 426, 427, 432, 434, 436
+Only 20 of them are used by any derived feature (lips 13, 14, 61, 291 and the 16
+eyebrow points). The cheeks only enter the raw 447 set.
+
+Formulas (derive_frame in compact_features). p_k = pose landmark k, f_k = face-mesh
+landmark k, all shoulder-normalized. |.|_2D uses x and y only.
+- Block A (126): left hand 21 x (x, y, z), then right hand, copied from the 447 set.
+- Block B (13): u(a, b) = (p_b - p_a) / |p_b - p_a| in 3D for (11, 13) left upper arm,
+  (13, 15) left forearm, (12, 14) right upper arm, (14, 16) right forearm = 12 values.
+  Shoulder tilt = atan2(y11 - y12, x11 - x12). The letter says "upper-arm unit vectors
+  and shoulder-tilt angle": the forearm vectors are missing there.
+- Block C (3): io = |p2 - p5|_2D (pose eyes). Roll = atan2(y2 - y5, x2 - x5).
+  Yaw = (x0 - (x7 + x8) / 2) / |p7 - p8|_2D. Pitch = (y0 - (y2 + y5) / 2) / io.
+- Block D (4): mouth aperture = |y(f14) - y(f13)| / io. Mouth width = |f291 - f61|_2D / io.
+  Brow raise L = (y2 - mean y of f276, 282, 283, 285, 295, 300, 334, 336) / io.
+  Brow raise R = (y5 - mean y of f46, 52, 53, 55, 65, 70, 105, 107) / io.
+
+Missing landmarks:
+- Undetected pose: B, C and D are all 0. io below 1e-6: C and D are 0. Ear distance
+  below 1e-6: yaw is 0. Undetected face: D is 0. A limb of length below 1e-6: its unit
+  vector is 0. Undetected hand: its 63 values stay 0. No division by zero can occur.
+- Measured in dataset.npz: 0 non-finite values. Frames with a zero block, of 132000:
+  pose 0, face 105, left hand 91820, right hand 61350.
+- In augmented training copies, zero-filled values do not stay zero: Gaussian noise
+  is added to every value. Measured on a sequence with no left hand at all, the
+  augmented left-hand values have SD 0.0040 (NOISE_STD = 0.004). Rotation and scaling
+  keep zeros at zero. Time resampling interpolates between neighbouring frames, so
+  at the edge of a detection gap a hand is blended toward zero. Face Shift adds its
+  offset to block D even in the rare frames without a face.
+
+## X4. Fig. 5 numbers (held-out signer D, paper run)
+
+| arm | correct of 1834 | accuracy % | change vs previous arm |
+|---|---|---|---|
+| A_hands | 1375 | 74.97 |  |
+| AB_artic | 1316 | 71.76 | -3.22 pp (-59 of 1834) |
+| ABC_postural | 1515 | 82.61 | +10.85 pp (+199 of 1834) |
+| ABCD_facial | 1514 | 82.55 | -0.05 pp (-1 of 1834) |
+
+The step changes are computed from sequence counts, so A -> AB is -3.22 pp, not the
+-3.21 pp you get by subtracting the rounded accuracies.
+Redrawn figure with the y-axis from 0: ablation_bisindo_D_v2.png (revision_figures.py).

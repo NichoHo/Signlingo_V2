@@ -1,0 +1,229 @@
+file,signer,reason,duplicate_of
+Apa Kabar/apa kabar.npy,unknown,filename matches no signer convention,
+Marah/marah-15fps.npy,unknown,filename matches no signer convention,
+Selamat Malam/selamat malam.npy,unknown,filename matches no signer convention,
+Selamat Pagi/selamat pagi.npy,unknown,filename matches no signer convention,
+Selamat Siang/selamat siang.npy,unknown,filename matches no signer convention,
+Selamat Sore/selamat sore.npy,unknown,filename matches no signer convention,
+Terima Kasih/terima kasih.npy,unknown,filename matches no signer convention,
+Berapa/22(2).npy,A,near-duplicate,Berapa/22(1).npy
+Berapa/22.npy,A,near-duplicate,Berapa/22(1).npy
+Berapa/32.npy,A,near-duplicate,Berapa/32(1).npy
+Berapa/33.npy,A,near-duplicate,Berapa/33(1).npy
+Berapa/BISINDO_Berapa_008.npy,D,near-duplicate,Berapa/BISINDO_Berapa_008(1).npy
+Berapa/BISINDO_Berapa_022.npy,D,near-duplicate,Berapa/BISINDO_Berapa_022(1).npy
+Berapa/BISINDO_Berapa_023(2).npy,D,near-duplicate,Berapa/BISINDO_Berapa_023(1).npy
+Berapa/BISINDO_Berapa_023.npy,D,near-duplicate,Berapa/BISINDO_Berapa_023(1).npy
+Berapa/BISINDO_Berapa_026.npy,D,near-duplicate,Berapa/BISINDO_Berapa_026(1).npy
+Berapa/BISINDO_Berapa_027.npy,D,near-duplicate,Berapa/BISINDO_Berapa_027(1).npy
+Berapa/BISINDO_Berapa_032.npy,D,near-duplicate,Berapa/BISINDO_Berapa_032(1).npy
+Berapa/BISINDO_Berapa_037(2).npy,D,near-duplicate,Berapa/BISINDO_Berapa_037(1).npy
+Berapa/BISINDO_Berapa_037.npy,D,near-duplicate,Berapa/BISINDO_Berapa_037(1).npy
+Berapa/Berapa-0047.npy,B,near-duplicate,Berapa/Berapa-0047(1).npy
+Berapa/Berapa-0057.npy,B,near-duplicate,Berapa/Berapa-0057(1).npy
+Marah/39(2).npy,A,near-duplicate,Marah/39(1).npy
+Marah/39.npy,A,near-duplicate,Marah/39(1).npy
+Marah/BISINDO_Marah_008.npy,D,near-duplicate,Marah/BISINDO_Marah_008(1).npy
+Marah/BISINDO_Marah_009.npy,D,near-duplicate,Marah/BISINDO_Marah_009(1).npy
+Marah/BISINDO_Marah_020.npy,D,near-duplicate,Marah/BISINDO_Marah_020(1).npy
+Marah/BISINDO_Marah_021.npy,D,near-duplicate,Marah/BISINDO_Marah_021(1).npy
+Marah/BISINDO_Marah_027.npy,D,near-duplicate,Marah/BISINDO_Marah_027(1).npy
+Marah/BISINDO_Marah_032(2).npy,D,near-duplicate,Marah/BISINDO_Marah_032(1).npy
+Marah/BISINDO_Marah_032.npy,D,near-duplicate,Marah/BISINDO_Marah_032(1).npy
+Marah/BISINDO_Marah_033(2).npy,D,near-duplicate,Marah/BISINDO_Marah_033(1).npy
+Marah/BISINDO_Marah_033.npy,D,near-duplicate,Marah/BISINDO_Marah_033(1).npy
+Marah/BISINDO_Marah_034.npy,D,near-duplicate,Marah/BISINDO_Marah_034(1).npy
+Marah/BISINDO_Marah_035.npy,D,near-duplicate,Marah/BISINDO_Marah_035(1).npy
+Marah/Marah-0042.npy,B,near-duplicate,Marah/Marah-0042(1).npy
+Marah/Marah-0044(2).npy,B,near-duplicate,Marah/Marah-0044(1).npy
+Marah/Marah-0044.npy,B,near-duplicate,Marah/Marah-0044(1).npy
+Marah/Marah-0046.npy,B,near-duplicate,Marah/Marah-0046(1).npy
+Marah/Marah-0050.npy,B,near-duplicate,Marah/Marah-0050(1).npy
+Marah/Marah-0052.npy,B,near-duplicate,Marah/Marah-0052(1).npy
+Marah/Marah-0056.npy,B,near-duplicate,Marah/Marah-0056(1).npy
+Marah/Marah-0057.npy,B,near-duplicate,Marah/Marah-0057(1).npy
+Marah/Marah_001.npy,C,near-duplicate,Marah/Marah_001(1).npy
+Marah/Marah_004.npy,C,near-duplicate,Marah/Marah_004(1).npy
+Marah/Marah_006(2).npy,C,near-duplicate,Marah/Marah_006(1).npy
+Marah/Marah_006.npy,C,near-duplicate,Marah/Marah_006(1).npy
+Marah/Marah_010.npy,C,near-duplicate,Marah/Marah_010(1).npy
+Marah/Marah_012.npy,C,near-duplicate,Marah/Marah_012(1).npy
+Marah/Marah_014.npy,C,near-duplicate,Marah/Marah_014(1).npy
+Marah/Marah_015.npy,C,near-duplicate,Marah/Marah_015(1).npy
+Melihat/21(2).npy,A,near-duplicate,Melihat/21(1).npy
+Melihat/21.npy,A,near-duplicate,Melihat/21(1).npy
+Melihat/34(2).npy,A,near-duplicate,Melihat/34(1).npy
+Melihat/34.npy,A,near-duplicate,Melihat/34(1).npy
+Melihat/35.npy,A,near-duplicate,Melihat/35(1).npy
+Melihat/Melihat-0041.npy,B,near-duplicate,Melihat/Melihat-0041(1).npy
+Melihat/Melihat-0054.npy,B,near-duplicate,Melihat/Melihat-0054(1).npy
+Melihat/Melihat-0055.npy,B,near-duplicate,Melihat/Melihat-0055(1).npy
+Melihat/Melihat_004(2).npy,C,near-duplicate,Melihat/Melihat_004(1).npy
+Melihat/Melihat_004.npy,C,near-duplicate,Melihat/Melihat_004(1).npy
+Melihat/Melihat_010.npy,C,near-duplicate,Melihat/Melihat_010(1).npy
+Apa Kabar/BISINDO_Apa Kabar_004.npy,D,balancing (class above 110),
+Apa Kabar/BISINDO_Apa Kabar_007.npy,D,balancing (class above 110),
+Apa Kabar/BISINDO_Apa Kabar_035.npy,D,balancing (class above 110),
+Apa Kabar/BISINDO_Apa Kabar_036.npy,D,balancing (class above 110),
+Apa Kabar/BISINDO_Apa Kabar_037.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_001.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_004.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_017.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_029.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_034.npy,D,balancing (class above 110),
+Apa/BISINDO_Apa_042.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_001.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_008.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_014.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_040.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_043.npy,D,balancing (class above 110),
+Bagaimana/BISINDO_Bagaimana_044.npy,D,balancing (class above 110),
+Baik/BISINDO_Baik_001.npy,D,balancing (class above 110),
+Baik/BISINDO_Baik_049.npy,D,balancing (class above 110),
+Belajar/BISINDO_Belajar_001.npy,D,balancing (class above 110),
+Belajar/BISINDO_Belajar_005.npy,D,balancing (class above 110),
+Belajar/BISINDO_Belajar_036.npy,D,balancing (class above 110),
+Belajar/BISINDO_Belajar_038.npy,D,balancing (class above 110),
+Belajar/BISINDO_Belajar_046.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_006.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_010.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_016.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_017.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_018.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_033.npy,D,balancing (class above 110),
+Berapa/BISINDO_Berapa_049.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_014.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_017.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_025.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_032.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_038.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_041.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_042.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_045.npy,D,balancing (class above 110),
+Berdiri/BISINDO_Berdiri_049.npy,D,balancing (class above 110),
+Bingung/BISINDO_Bingung_008.npy,D,balancing (class above 110),
+Bingung/BISINDO_Bingung_016.npy,D,balancing (class above 110),
+Dia/BISINDO_Dia_001.npy,D,balancing (class above 110),
+Dia/BISINDO_Dia_005.npy,D,balancing (class above 110),
+Dia/BISINDO_Dia_014.npy,D,balancing (class above 110),
+Dia/BISINDO_Dia_016.npy,D,balancing (class above 110),
+Dia/BISINDO_Dia_046.npy,D,balancing (class above 110),
+Dimana/BISINDO_Dimana_033.npy,D,balancing (class above 110),
+Dimana/BISINDO_Dimana_035.npy,D,balancing (class above 110),
+Dimana/BISINDO_Dimana_049.npy,D,balancing (class above 110),
+Dimana/BISINDO_Dimana_050.npy,D,balancing (class above 110),
+Duduk/BISINDO_Duduk_007.npy,D,balancing (class above 110),
+Duduk/BISINDO_Duduk_016.npy,D,balancing (class above 110),
+Duduk/BISINDO_Duduk_017.npy,D,balancing (class above 110),
+Duduk/BISINDO_Duduk_024.npy,D,balancing (class above 110),
+Duduk/BISINDO_Duduk_042.npy,D,balancing (class above 110),
+Halo/BISINDO_Halo_012.npy,D,balancing (class above 110),
+Halo/BISINDO_Halo_014.npy,D,balancing (class above 110),
+Halo/BISINDO_Halo_021.npy,D,balancing (class above 110),
+Halo/BISINDO_Halo_043.npy,D,balancing (class above 110),
+Halo/BISINDO_Halo_047.npy,D,balancing (class above 110),
+Kalian/BISINDO_Kalian_015.npy,D,balancing (class above 110),
+Kalian/BISINDO_Kalian_016.npy,D,balancing (class above 110),
+Kalian/BISINDO_Kalian_047.npy,D,balancing (class above 110),
+Kami/BISINDO_Kami_001.npy,D,balancing (class above 110),
+Kami/BISINDO_Kami_018.npy,D,balancing (class above 110),
+Kami/BISINDO_Kami_034.npy,D,balancing (class above 110),
+Kami/BISINDO_Kami_043.npy,D,balancing (class above 110),
+Kamu/BISINDO_Kamu_008.npy,D,balancing (class above 110),
+Kamu/BISINDO_Kamu_011.npy,D,balancing (class above 110),
+Kapan/BISINDO_Kapan_017.npy,D,balancing (class above 110),
+Kapan/BISINDO_Kapan_025.npy,D,balancing (class above 110),
+Kapan/BISINDO_Kapan_049.npy,D,balancing (class above 110),
+Kemana/BISINDO_Kemana_012.npy,D,balancing (class above 110),
+Kemana/BISINDO_Kemana_017.npy,D,balancing (class above 110),
+Kemana/BISINDO_Kemana_018.npy,D,balancing (class above 110),
+Kemana/BISINDO_Kemana_019.npy,D,balancing (class above 110),
+Kemana/BISINDO_Kemana_025.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_001.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_002.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_015.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_027.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_036.npy,D,balancing (class above 110),
+Kita/BISINDO_Kita_039.npy,D,balancing (class above 110),
+Makan/BISINDO_Makan_022.npy,D,balancing (class above 110),
+Makan/BISINDO_Makan_037.npy,D,balancing (class above 110),
+Makan/BISINDO_Makan_040.npy,D,balancing (class above 110),
+Makan/BISINDO_Makan_050.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_004.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_006.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_013.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_028.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_030.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_041.npy,D,balancing (class above 110),
+Mandi/BISINDO_Mandi_048.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_006.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_013.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_028.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_031.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_039.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_040.npy,D,balancing (class above 110),
+Marah/BISINDO_Marah_046.npy,D,balancing (class above 110),
+Melihat/BISINDO_Melihat_007.npy,D,balancing (class above 110),
+Melihat/BISINDO_Melihat_009.npy,D,balancing (class above 110),
+Melihat/BISINDO_Melihat_016.npy,D,balancing (class above 110),
+Melihat/BISINDO_Melihat_046.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_008.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_010.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_020.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_028.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_035.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_036.npy,D,balancing (class above 110),
+Membaca/BISINDO_Membaca_050.npy,D,balancing (class above 110),
+Menulis/BISINDO_Menulis_041.npy,D,balancing (class above 110),
+Menulis/BISINDO_Menulis_048.npy,D,balancing (class above 110),
+Menulis/BISINDO_Menulis_050.npy,D,balancing (class above 110),
+Mereka/BISINDO_Mereka_027.npy,D,balancing (class above 110),
+Minum/BISINDO_Minum_017.npy,D,balancing (class above 110),
+Minum/BISINDO_Minum_034.npy,D,balancing (class above 110),
+Minum/BISINDO_Minum_037.npy,D,balancing (class above 110),
+Pendek/BISINDO_Pendek_033.npy,D,balancing (class above 110),
+Pendek/BISINDO_Pendek_038.npy,D,balancing (class above 110),
+Ramah/BISINDO_Ramah_001.npy,D,balancing (class above 110),
+Ramah/BISINDO_Ramah_009.npy,D,balancing (class above 110),
+Ramah/BISINDO_Ramah_025.npy,D,balancing (class above 110),
+Ramah/BISINDO_Ramah_029.npy,D,balancing (class above 110),
+Ramah/BISINDO_Ramah_049.npy,D,balancing (class above 110),
+Sabar/BISINDO_Sabar_021.npy,D,balancing (class above 110),
+Sabar/BISINDO_Sabar_026.npy,D,balancing (class above 110),
+Sabar/BISINDO_Sabar_035.npy,D,balancing (class above 110),
+Sabar/BISINDO_Sabar_037.npy,D,balancing (class above 110),
+Saya/BISINDO_Saya_015.npy,D,balancing (class above 110),
+Saya/BISINDO_Saya_036.npy,D,balancing (class above 110),
+Saya/BISINDO_Saya_043.npy,D,balancing (class above 110),
+Saya/BISINDO_Saya_050.npy,D,balancing (class above 110),
+Sedih/BISINDO_Sedih_004.npy,D,balancing (class above 110),
+Sedih/BISINDO_Sedih_021.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_001.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_005.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_009.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_015.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_025.npy,D,balancing (class above 110),
+Selamat Malam/BISINDO_Selamat Malam_049.npy,D,balancing (class above 110),
+Selamat Pagi/BISINDO_Selamat Pagi_002.npy,D,balancing (class above 110),
+Selamat Pagi/BISINDO_Selamat Pagi_034.npy,D,balancing (class above 110),
+Selamat Pagi/BISINDO_Selamat Pagi_041.npy,D,balancing (class above 110),
+Selamat Siang/BISINDO_Selamat Siang_009.npy,D,balancing (class above 110),
+Selamat Siang/BISINDO_Selamat Siang_010.npy,D,balancing (class above 110),
+Selamat Siang/BISINDO_Selamat Siang_033.npy,D,balancing (class above 110),
+Selamat Siang/BISINDO_Selamat Siang_040.npy,D,balancing (class above 110),
+Selamat Siang/BISINDO_Selamat Siang_042.npy,D,balancing (class above 110),
+Selamat Sore/BISINDO_Selamat Sore_002.npy,D,balancing (class above 110),
+Selamat Sore/BISINDO_Selamat Sore_007.npy,D,balancing (class above 110),
+Selamat Sore/BISINDO_Selamat Sore_012.npy,D,balancing (class above 110),
+Selamat Sore/BISINDO_Selamat Sore_014.npy,D,balancing (class above 110),
+Senang/BISINDO_Senang_008.npy,D,balancing (class above 110),
+Senang/BISINDO_Senang_017.npy,D,balancing (class above 110),
+Senang/BISINDO_Senang_037.npy,D,balancing (class above 110),
+Senang/BISINDO_Senang_045.npy,D,balancing (class above 110),
+Terima Kasih/BISINDO_Terima Kasih_011.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_002.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_004.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_011.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_035.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_037.npy,D,balancing (class above 110),
+Tinggi/BISINDO_Tinggi_045.npy,D,balancing (class above 110),

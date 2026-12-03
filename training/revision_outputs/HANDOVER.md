@@ -1,10 +1,10 @@
-# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a
+# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4, X5
 
 All numbers are in `report.md` next to this file. `revision_analysis.py` writes it from saved results. It does not train anything.
 
 Data: `dataset.npz` was rebuilt from the same `features` folder that is on the team Google Drive (same 4,628 files in all 40 classes). It reproduces the labels of all 16 paper folds exactly.
 
-Status: A1, A10b and A6a are final. A4 and A5 come from the single paper run for now. When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
+Status: A1, A10b, A6a, the A6b/B6 table, the A7b probe, the A9 check, B10 and X4 are final. The X5 figure waits for seaborn. A4 and A5 come from the single paper run for now. When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
 
 ## A1 (Person 2, row 1)
 
@@ -52,6 +52,44 @@ Single run, ABCD minus ABC per held-out fold:
 - C's hand motion per frame (0.27) is the same as D's and larger than A's (0.19) and B's (0.17).
 - Likely cause: Signer C uses a different form for these words (a regional or lexical variant), or those folders have a labelling problem. To decide which, someone should watch a few Signer C videos of Bingung, Menulis, Mereka and Kita next to the other signers' versions. This needs the raw videos.
 - Side note for row 10a (mirroring): Signer B's left-hand slot is filled in 75% of frames and the right in 28%. The other signers show the opposite. B probably signs with the left hand dominant.
+
+## A6b / B6 (Person 3, rows A6b and Reviewer B 6): the signer x class table
+
+- The full table (recorded and final count per class and signer) is in `report.md`. `b6_class_signer.csv` also has the count after de-duplication. `b6_dropped.csv` lists every dropped file and why.
+- Recorded: 4,628 files. A 977, B 813, C 811, D 2,020, plus 7 files whose names fit no signer (dropped).
+- 55 near-duplicates removed (Windows "(1)" copies, always the same signer). Balancing to 110 per class then dropped 166 sequences, all from signer D.
+- In the dataset: A 966, B 800, C 800, D 1,834 = 4,400.
+- Signer D supplies 53.4% of the training sequences when A is held out, 50.9% when B or C is held out, and 0% when D is held out.
+- The balanced rerun (D cut to 20 per class) is in Job 2. No number yet.
+
+## A7b (Person 3, row 7b): signer-ID probe
+
+| block alone | frame-level | sequence-level |
+|---|---|---|
+| A hands (126 dims) | 65.57% | 95.45% |
+| D facial ratios (4 dims) | 65.42% | 90.45% |
+| majority class | 41.67% | 41.67% |
+
+- Same probe as the separability gate in `prepare_features` (logistic regression, split by sequence). Sequence-level uses the mean and SD of each feature over the 30 frames.
+- Plain reading: the 4 facial ratios identify the signer about as well as the 126 hand coordinates.
+- Blocks B and C alone are in `report.md` too. The t-SNE comes from Job 2.
+
+## A9 (row 9): Block A vs the 447 set
+
+- Confirmed: Block A is exactly the hand columns of the 447 set, bit for bit. The "Confirm before sending" sentence can stay.
+- Caution: the 41.3% baseline came from the Round 1 code, which trained a GRU 32 -> 256 with other augmentation and balancing. So "A arm vs 41.3%" mixes the feature change with the training-code change. The three controls run in Job 2.
+
+## B10 (Reviewer B 10): appendix facts
+
+All of it is in `report.md`: the 74 face landmark ids, the formulas for Blocks B, C, D, the missing-landmark rules and the order of steps. Two corrections to the letter:
+- Block B has upper-arm **and forearm** unit vectors (4 x 3 = 12 values) plus the shoulder tilt. The letter mentions upper arms only.
+- In augmented training copies, a missing (zero) block does not stay zero: noise with SD 0.004 is added to it.
+
+## X4 and X5: Figs. 5 and 6
+
+- Fig. 5: `ablation_bisindo_D_v2.png` (and `.pdf`) in `training/`. Same look as the published figure, y-axis from 0, the "+7.63 pp" label removed.
+- Numbers for the text (held-out signer D): A 74.97% -> AB 71.76% is **-3.22 pp** (59 sequences of 1,834). AB -> ABC is +10.85 pp. ABC -> ABCD is -0.05 pp (1 sequence).
+- Fig. 6: `phase2_confusion_v2.png` with the title "Confusion Matrix: ABC configuration". Not made yet: it needs seaborn, which Person 1's laptop lacks. Anyone with seaborn can run `python revision_figures.py` in `training/`.
 
 ## Other code facts the writers need
 
