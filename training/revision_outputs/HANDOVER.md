@@ -78,6 +78,7 @@ Single run, ABCD minus ABC per held-out fold:
 
 - Confirmed: Block A is exactly the hand columns of the 447 set, bit for bit. The "Confirm before sending" sentence can stay.
 - Caution: the 41.3% baseline came from the Round 1 code, which trained a GRU 32 -> 256 with other augmentation and balancing. So "A arm vs 41.3%" mixes the feature change with the training-code change. The three controls run in Job 2, in the Round 2 code, so they avoid that problem.
+- Job 2 also trains the full 447 set in the Round 2 code. That splits the 41.3% -> ABC gain into a code part (447 in the old code vs the new code) and a feature part (447 vs ABC, both in the new code).
 - Control (ii) is hands + nose, elbows and wrists as raw coordinates (141 dims). It carries the same arm points as AB, but as coordinates instead of directions.
 - Control (iii): PCA to 142 keeps 99.9986% to 99.9988% of the variance of the training signers' frames (measured on all 4 folds). 90% needs only 7 components. So (iii) removes dimensions but almost no information.
 
@@ -123,7 +124,7 @@ Job 2 is one script, `training/revision_job2.py`. It does not need Job 1, and Jo
 1. Get the latest `training/` folder and put `dataset.npz` in it (the same file as for Job 1).
 2. Put the raw `features` folder from the team Drive (the `(30, 447)` .npy files, one subfolder per word) at `training/features` or next to `training/`. Only the A9 runs need it.
 3. Smoke test: in `training/`, run `python revision_job2.py --toy`. It uses a tiny model and 1 epoch, and takes about 10 to 20 minutes. Then delete `job2_results_toy.json` and the `job2_embeddings_toy` folder.
-4. The real job: `python revision_job2.py`. In Jupyter, `%run revision_job2.py` also works. It trains 80 runs, about 6 hours. It needs about 2 GB of free RAM for the A9 runs.
+4. The real job: `python revision_job2.py`. In Jupyter, `%run revision_job2.py` also works. It trains 84 runs, about 6.5 hours. It needs about 3 GB of free RAM for the A9 runs.
 5. You can stop it at any time. Run the same command again to continue where it stopped. The order is A9, A6b, A10a, A7b, B5, so the earlier rows finish first.
 6. Send back `training/job2_results.json` and the `training/job2_embeddings` folder (about 10 MB).
 
@@ -131,7 +132,7 @@ Person 1 then runs `revision_analysis.py` and `revision_figures.py`. The new tab
 
 What the writers need to know about Job 2:
 - Each Job 2 setting is one run with seed 42 (the validation split, the augmentation and the weights). The A7b runs are plain ABC and ABCD runs with the same seed. So they are the same-seed comparison for A6b and A10a. The seed runs of Job 1 show how much one run can vary.
-- A9 controls augment the raw coordinates in the same way as the compact arms: time stretch, rotation, hand scale, noise and mirroring. Face Shift is left out, because it only exists for the Block D ratios.
+- The A9 runs (the full 447 set and the three controls) augment the raw coordinates in the same way as the compact arms: time stretch, rotation, hand scale, noise and mirroring. Face Shift is left out, because it only exists for the Block D ratios.
 - A6b and B5 always test on every sequence of the held-out signer.
 - A10a uses the same augmentation draws as the A7b ABC run. Only the left-right flip is off.
 - B5: for each held-out signer, the inner loop picks the arm with the best mean accuracy over the other three signers. The chosen arm is then scored with the paper run on the held-out signer.

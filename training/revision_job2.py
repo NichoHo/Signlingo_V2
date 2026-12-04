@@ -3,7 +3,9 @@
 # ============================================================
 # One resumable job for the reviewer rows that need new training:
 #
-#   A9    three controls for the 447 -> 142 comparison, 4 LOSO folds each
+#   A9    controls for the 447 -> 142 comparison, 4 LOSO folds each
+#           all 447 raw dims in this code, to separate the code change from
+#                 the feature change (the paper's 41.3% used the Round 1 code)
 #           (i)   pose + hands, raw coordinates (225 dims)
 #           (ii)  hands + nose, elbows and wrists, raw coordinates (141 dims)
 #           (iii) PCA of all 447 raw dims to 142, fitted on the training signers
@@ -15,7 +17,7 @@
 #   B5    nested LOSO, inner loop: 4 outer x 3 inner folds x 4 arms. The outer
 #         test reuses the paper runs in phase2_results.json.
 #
-# 80 runs, about 6 h at the Phase 2 pace. Job 1 (the seeds, run_ablation section 9)
+# 84 runs, about 6.5 h at the Phase 2 pace. Job 1 (the seeds, run_ablation section 9)
 # is separate. Neither needs the other.
 #
 # Run from training/ with the Python that ran run_ablation.ipynb:
@@ -47,7 +49,7 @@ TOY_MODE = "--toy" in sys.argv
 OUT_PATH = "job2_results_toy.json" if TOY_MODE else "job2_results.json"
 EMB_DIR = "job2_embeddings_toy" if TOY_MODE else "job2_embeddings"
 NATIVE, NATIVE_PER_CLASS, PCA_DIMS = "Signer_D_bisindo", 20, 142
-TOTAL = 80                     # 12 A9 + 8 A6b + 4 A10a + 8 A7b + 48 B5
+TOTAL = 84                     # 16 A9 + 8 A6b + 4 A10a + 8 A7b + 48 B5
 
 
 def cell(path, marker):
@@ -188,10 +190,11 @@ def pose_cols(ids):
 
 
 # ── A9: three controls on the raw coordinates ──
-A9 = {"A9_pose_hands_225": list(range(99)) + list(range(321, 447)),
+A9 = {"A9_raw_447": list(range(447)),
+      "A9_pose_hands_225": list(range(99)) + list(range(321, 447)),
       "A9_hands_arms_141": list(range(321, 447)) + pose_cols([0, 13, 14, 15, 16]),
       "A9_pca_142": None}
-assert [len(c) for c in A9.values() if c] == [225, 141]
+assert [len(c) for c in A9.values() if c] == [447, 225, 141]
 for _cols in A9.values():
     assert _cols is None or sorted(RAW_PERM[_cols]) == sorted(_cols), "subset not closed under the mirror"
 

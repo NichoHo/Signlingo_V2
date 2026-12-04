@@ -714,7 +714,8 @@ FOLD_HDR = " | ".join(SHORT[s] for s in SIGNERS)
 # ── A9 ──
 out("## A9. Controls for the 447 -> 142 comparison (Job 2)")
 out()
-A9_ROWS = [("A9_pose_hands_225", "(i) pose + hands, raw coordinates", 225),
+A9_ROWS = [("A9_raw_447", "447 raw, Round 2 code", 447),
+           ("A9_pose_hands_225", "(i) pose + hands, raw coordinates", 225),
            ("A9_hands_arms_141", "(ii) hands + nose, elbows, wrists, raw coordinates", 141),
            ("A9_pca_142", "(iii) PCA of the 447 set, fitted on the training signers", 142)]
 if not j2_ready(*[e for e, _, _ in A9_ROWS]):
@@ -737,9 +738,14 @@ else:
                                        pct(macro[a])))
     var = [j2["A9_pca_142"][s]["pca_variance_kept"] for s in SIGNERS]
     out()
-    out("- Controls (i) to (iii): one run each (seed 42) in the Round 2 code. Same GRU,")
-    out("  hyperparameters, validation split, augmentation and mirroring as the compact arms.")
-    out("  Face Shift is left out because it only exists for the Block D ratios.")
+    out("- The 447 Round 2 row and controls (i) to (iii): one run each (seed 42) in the Round 2")
+    out("  code. Same GRU, hyperparameters, validation split, augmentation and mirroring as the")
+    out("  compact arms. Face Shift is left out because it only exists for the Block D ratios.")
+    out("- The 41.3% -> ABC gain splits into two parts (macro means):")
+    out("  code change alone (447 raw, Round 1 code -> Round 2 code): %+.2f pp."
+        % (100 * (a9_macro["A9_raw_447"] - np.mean(R1))))
+    out("  feature change alone (447 raw -> ABC, both Round 2 code): %+.2f pp."
+        % (100 * (macro["ABC_postural"] - a9_macro["A9_raw_447"])))
     out("- PCA to 142 keeps %.4f%% to %.4f%% of the variance of the training signers' frames,"
         % (100 * min(var), 100 * max(var)))
     out("  so (iii) removes dimensions but almost no information.")
