@@ -1,10 +1,10 @@
-# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B8, B10, X4, X5
+# Handover: Person 1 results for rows A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, A10a, B5, B8, B10, X4, X5
 
 All numbers are in `report.md` next to this file. `revision_analysis.py` writes it from saved results. It does not train anything.
 
 Data: `dataset.npz` was rebuilt from the same `features` folder that is on the team Google Drive (same 4,628 files in all 40 classes). It reproduces the labels of all 16 paper folds exactly.
 
-Status: A1, A10b, A6a, the A6b/B6 table, the A7b probe, the A9 check, B8, B10, X4 and X5 are final. A4 and A5 come from the single paper run for now. When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
+Status: A1, A10b, A6a, the A6b/B6 table, the A7b probe, the A9 check, B8, B10, X4 and X5 are final. A4 and A5 come from the single paper run for now. The A6b balanced rerun, the A9 controls, A10a, the A7b t-SNE and B5 wait for Job 2 (last section). `report.md` already has their sections, marked "not run yet". When the seed runs finish (`phase2_seeds.json`), re-run `python revision_analysis.py` in `training/`. The same tables then show mean ± SD over 5 runs: the paper run plus 4 new seeds.
 
 ## A1 (Person 2, row 1)
 
@@ -60,7 +60,7 @@ Single run, ABCD minus ABC per held-out fold:
 - 55 near-duplicates removed (Windows "(1)" copies, always the same signer). Balancing to 110 per class then dropped 166 sequences, all from signer D.
 - In the dataset: A 966, B 800, C 800, D 1,834 = 4,400.
 - Signer D supplies 53.4% of the training sequences when A is held out, 50.9% when B or C is held out, and 0% when D is held out.
-- The balanced rerun (D cut to 20 per class) is in Job 2. No number yet.
+- The balanced rerun (D cut to 20 per class) is in Job 2. No number yet. When signer D is cut, the training sets become 2,400 sequences (fold A) and 2,566 (folds B and C). Fold D does not change, because D is not in its training set.
 
 ## A7b (Person 3, row 7b): signer-ID probe
 
@@ -72,12 +72,14 @@ Single run, ABCD minus ABC per held-out fold:
 
 - Same probe as the separability gate in `prepare_features` (logistic regression, split by sequence). Sequence-level uses the mean and SD of each feature over the 30 frames.
 - Plain reading: the 4 facial ratios identify the signer about as well as the 126 hand coordinates.
-- Blocks B and C alone are in `report.md` too. The t-SNE comes from Job 2.
+- Blocks B and C alone are in `report.md` too. The t-SNE comes from Job 2. It embeds all 4,400 sequences (all four signers), so it can be coloured by signer and by class.
 
 ## A9 (row 9): Block A vs the 447 set
 
 - Confirmed: Block A is exactly the hand columns of the 447 set, bit for bit. The "Confirm before sending" sentence can stay.
-- Caution: the 41.3% baseline came from the Round 1 code, which trained a GRU 32 -> 256 with other augmentation and balancing. So "A arm vs 41.3%" mixes the feature change with the training-code change. The three controls run in Job 2.
+- Caution: the 41.3% baseline came from the Round 1 code, which trained a GRU 32 -> 256 with other augmentation and balancing. So "A arm vs 41.3%" mixes the feature change with the training-code change. The three controls run in Job 2, in the Round 2 code, so they avoid that problem.
+- Control (ii) is hands + nose, elbows and wrists as raw coordinates (141 dims). It carries the same arm points as AB, but as coordinates instead of directions.
+- Control (iii): PCA to 142 keeps 99.9986% to 99.9988% of the variance of the training signers' frames (measured on all 4 folds). 90% needs only 7 components. So (iii) removes dimensions but almost no information.
 
 ## B10 (Reviewer B 10): appendix facts
 
@@ -113,3 +115,23 @@ Signer letters here are the code's and the paper's (set by filename): A = `21.np
 3. Run cells 0 to 4, then the last cell ("9 -- Seed repetitions"). "Run All" also works, because the earlier sections skip work that is already saved.
 4. It trains 64 runs of about 5 minutes each (roughly 5 hours). The 16 paper runs are reused from `phase2_results.json`, so they are not trained again. You can stop it at any time. A re-run continues where it stopped.
 5. Send back `training/phase2_seeds.json`.
+
+## For Person 2 or 3: Job 2 (A6b, A9, A10a, A7b, B5)
+
+Job 2 is one script, `training/revision_job2.py`. It does not need Job 1, and Job 1 does not need it. On the same computer, run them one after the other, not at the same time.
+
+1. Get the latest `training/` folder and put `dataset.npz` in it (the same file as for Job 1).
+2. Put the raw `features` folder from the team Drive (the `(30, 447)` .npy files, one subfolder per word) at `training/features` or next to `training/`. Only the A9 runs need it.
+3. Smoke test: in `training/`, run `python revision_job2.py --toy`. It uses a tiny model and 1 epoch, and takes about 10 to 20 minutes. Then delete `job2_results_toy.json` and the `job2_embeddings_toy` folder.
+4. The real job: `python revision_job2.py`. In Jupyter, `%run revision_job2.py` also works. It trains 80 runs, about 6 hours. It needs about 2 GB of free RAM for the A9 runs.
+5. You can stop it at any time. Run the same command again to continue where it stopped. The order is A9, A6b, A10a, A7b, B5, so the earlier rows finish first.
+6. Send back `training/job2_results.json` and the `training/job2_embeddings` folder (about 10 MB).
+
+Person 1 then runs `revision_analysis.py` and `revision_figures.py`. The new tables go into `report.md`, and the t-SNE plots are `a7b_tsne_<signer>.png`.
+
+What the writers need to know about Job 2:
+- Each Job 2 setting is one run with seed 42 (the validation split, the augmentation and the weights). The A7b runs are plain ABC and ABCD runs with the same seed. So they are the same-seed comparison for A6b and A10a. The seed runs of Job 1 show how much one run can vary.
+- A9 controls augment the raw coordinates in the same way as the compact arms: time stretch, rotation, hand scale, noise and mirroring. Face Shift is left out, because it only exists for the Block D ratios.
+- A6b and B5 always test on every sequence of the held-out signer.
+- A10a uses the same augmentation draws as the A7b ABC run. Only the left-right flip is off.
+- B5: for each held-out signer, the inner loop picks the arm with the best mean accuracy over the other three signers. The chosen arm is then scored with the paper run on the held-out signer.

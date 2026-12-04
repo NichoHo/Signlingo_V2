@@ -12,7 +12,10 @@
 # Fig. 6: run_ablation cell 13's confusion matrix, unchanged except the title
 #         ("ABC_postural" -> "ABC configuration"). Needs seaborn for its "mako"
 #         colormap. Without seaborn it is skipped, not approximated.
+# A7b:    a7b_tsne_<signer>.png/.pdf from job2_embeddings/ (revision_job2.py).
+#         Skipped until that folder exists.
 import json
+import os
 
 import matplotlib
 matplotlib.use("Agg")
@@ -88,3 +91,54 @@ if sns is not None:
         fig.savefig("phase2_confusion_v2." + ext, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print("Wrote phase2_confusion_v2.png/.pdf")
+
+# ── A7b: t-SNE of the gru_2 embeddings (Job 2) ──────────────
+# One figure per LOSO model: rows ABC and ABCD, columns coloured by signer and by
+# class. Both panels of a row share one t-SNE. 40 class hues cannot be told apart,
+# so the class panel draws grey points and prints each class name at its median.
+# Signer colours: 4 slots of a categorical palette, checked for colour-blind
+# separation (worst pair dE 10.2, deuteranopia).
+EMB_DIR = "job2_embeddings"
+SIGNERS = ["Signer_A_numeric", "Signer_B_dash", "Signer_C_underscore", "Signer_D_bisindo"]
+SIGNER_COLORS = ["#00b894", "#f2a600", "#6a4ce2", "#ec4647"]
+EMB_ARMS = [("ABC_postural", "ABC"), ("ABCD_facial", "ABCD")]
+emb_files = {(a, s): "%s/%s_%s.npy" % (EMB_DIR, a, s) for a, _ in EMB_ARMS for s in SIGNERS}
+if not all(os.path.exists(f) for f in emb_files.values()):
+    print("%s/ not found: A7b t-SNE skipped (needs revision_job2.py)" % EMB_DIR)
+else:
+    from sklearn.manifold import TSNE
+
+    d = np.load("dataset.npz", allow_pickle=True)
+    y, g = d["y"].astype(int), d["groups"].astype(str)
+    class_names = [str(c) for c in d["class_names"]]
+    plt.rcParams["font.family"] = "sans-serif"
+    plt.rcParams["font.sans-serif"] = ["Helvetica Neue", "Arial", "DejaVu Sans"]
+    for held in SIGNERS:
+        fig, axes = plt.subplots(2, 2, figsize=(9, 9))
+        for row, (arm, label) in enumerate(EMB_ARMS):
+            Z = TSNE(2, perplexity=30, init="pca", random_state=0).fit_transform(np.load(emb_files[arm, held]))
+            ax_s, ax_c = axes[row]
+            for s, col in zip(SIGNERS, SIGNER_COLORS):
+                m = g == s
+                name = s.split("_")[1] + (" (held out)" if s == held else "")
+                ax_s.scatter(Z[m, 0], Z[m, 1], s=3, color=col, alpha=0.7, linewidths=0, label=name)
+            ax_c.scatter(Z[:, 0], Z[:, 1], s=3, color="#b8b8b8", alpha=0.6, linewidths=0)
+            for k, c in enumerate(class_names):
+                mx, my = np.median(Z[y == k], axis=0)
+                ax_c.text(mx, my, c, fontsize=5.5, ha="center", va="center", color="#111111")
+            ax_s.set_title("%s, coloured by signer" % label, fontsize=10, loc="left")
+            ax_c.set_title("%s, class names at class medians" % label, fontsize=10, loc="left")
+            for ax in (ax_s, ax_c):
+                ax.set_xticks([])
+                ax.set_yticks([])
+                for sp in ax.spines.values():
+                    sp.set_color("#cccccc")
+        axes[0, 0].legend(loc="best", fontsize=8, markerscale=3, frameon=False)
+        short = held.split("_")[1]
+        fig.suptitle("t-SNE of gru_2 embeddings, model trained without signer %s" % short,
+                     fontsize=12, x=0.01, ha="left")
+        fig.tight_layout()
+        for ext in ("png", "pdf"):
+            fig.savefig("a7b_tsne_%s.%s" % (short, ext), dpi=300, bbox_inches="tight")
+        plt.close(fig)
+        print("Wrote a7b_tsne_%s.png/.pdf" % short)

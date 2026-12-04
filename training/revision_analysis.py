@@ -1,5 +1,5 @@
 # ============================================================
-# JOIV revision, Person 1: A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4
+# JOIV revision, Person 1: A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, A10a, B5, B10, X4
 # ============================================================
 # Reads saved artifacts only. Nothing here trains a model. Run from training/:
 #
@@ -17,9 +17,12 @@
 #                        "skipped". compact_features and prepare_features are
 #                        re-run on it in memory (plots stubbed, nothing written
 #                        outside revision_outputs/).
+#   job2_results.json, job2_embeddings/   OPTIONAL, revision_job2.py. The Job 2
+#                        sections (A9 controls, A6b balanced, A10a, A7b
+#                        embeddings, B5 nested) say "not run yet" without them.
 #
 # Output: revision_outputs/report.md, a4_per_class.csv, b6_class_signer.csv,
-#         b6_dropped.csv
+#         b6_dropped.csv, a10a_per_class.csv (once Job 2 is back)
 import contextlib
 import csv
 import io
@@ -94,7 +97,7 @@ for a in ARMS:
     for s in SIGNERS:
         corr[a][g == s] = np.mean([p == y[g == s] for p in preds[a][s]], axis=0)
 
-out("# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4)")
+out("# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, A10a, B5, B10, X4)")
 out()
 out("Source of predictions: %s." % source)
 out("dataset.npz labels match all 16 saved folds exactly.")
@@ -674,8 +677,217 @@ out()
 out("The step changes are computed from sequence counts, so A -> AB is -3.22 pp, not the")
 out("-3.21 pp you get by subtracting the rounded accuracies.")
 out("Redrawn figure with the y-axis from 0: ablation_bisindo_D_v2.png (revision_figures.py).")
+out()
+
+# ============================================================
+# Job 2 -- A9 controls, A6b balanced, A10a mirroring, A7b embeddings, B5 nested
+# ============================================================
+# Reads job2_results.json and job2_embeddings/ from revision_job2.py. Every Job 2
+# run is one run with seed 42 (split, augmentation and weights). The A7b runs are
+# plain ABC and ABCD runs, so they are the same-seed references for A6b and A10a.
+JOB2, EMB_DIR = "job2_results.json", "job2_embeddings"
+j2 = json.load(open(JOB2))["runs"] if os.path.exists(JOB2) else {}
+NOT_YET = "Not run yet: needs %s from revision_job2.py." % JOB2
+
+
+def j2_ready(*exps, keys=SIGNERS):
+    return all(k in j2.get(e, {}) for e in exps for k in keys)
+
+
+def j2_pred(exp, s):
+    r = j2[exp][s]
+    assert np.array_equal(r["true"], y[g == s]), "%s, %s: labels differ from dataset.npz" % (exp, s)
+    return np.asarray(r["pred"])
+
+
+def j2_acc(exp, s):
+    return float(np.mean(j2_pred(exp, s) == y[g == s]))
+
+
+def mcnemar(p1, p2, t):
+    b, c = int(np.sum((p1 == t) & (p2 != t))), int(np.sum((p1 != t) & (p2 == t)))
+    return b, c, binomtest(c, b + c, 0.5).pvalue if b + c else 1.0
+
+
+FOLD_HDR = " | ".join(SHORT[s] for s in SIGNERS)
+
+# ── A9 ──
+out("## A9. Controls for the 447 -> 142 comparison (Job 2)")
+out()
+A9_ROWS = [("A9_pose_hands_225", "(i) pose + hands, raw coordinates", 225),
+           ("A9_hands_arms_141", "(ii) hands + nose, elbows, wrists, raw coordinates", 141),
+           ("A9_pca_142", "(iii) PCA of the 447 set, fitted on the training signers", 142)]
+if not j2_ready(*[e for e, _, _ in A9_ROWS]):
+    out(NOT_YET)
+else:
+    # Round 1 per-fold accuracies, copied from run_ablation.ipynb cell 18.
+    R1 = [0.46673490276356194, 0.19334186939820744, 0.4629080118694362, 0.5300713557594292]
+    out("| representation | dims | %s | macro mean |" % FOLD_HDR)
+    out("|---|---|---|---|---|---|---|")
+    out("| 447 raw, Round 1 code (the paper's 41.3%%) | 447 | %s | %s |"
+        % (" | ".join(pct(v) for v in R1), pct(np.mean(R1))))
+    a9_macro = {}
+    for e, name, dims in A9_ROWS:
+        accs = [j2_acc(e, s) for s in SIGNERS]
+        a9_macro[e] = np.mean(accs)
+        out("| %s | %d | %s | %s |" % (name, dims, " | ".join(pct(v) for v in accs), pct(a9_macro[e])))
+    for a, name, dims in (("A_hands", "A, hands (compact)", 126), ("AB_artic", "AB (compact)", 139),
+                          ("ABC_postural", "ABC (compact)", 142)):
+        out("| %s | %d | %s | %s |" % (name, dims, " | ".join(acc_cell(a, s) for s in SIGNERS),
+                                       pct(macro[a])))
+    var = [j2["A9_pca_142"][s]["pca_variance_kept"] for s in SIGNERS]
+    out()
+    out("- Controls (i) to (iii): one run each (seed 42) in the Round 2 code. Same GRU,")
+    out("  hyperparameters, validation split, augmentation and mirroring as the compact arms.")
+    out("  Face Shift is left out because it only exists for the Block D ratios.")
+    out("- PCA to 142 keeps %.4f%% to %.4f%% of the variance of the training signers' frames,"
+        % (100 * min(var), 100 * max(var)))
+    out("  so (iii) removes dimensions but almost no information.")
+    out("- Like-for-like pairs. (ii) vs AB: the same arm points, as coordinates in (ii) and as")
+    out("  directions in AB (the shoulders are constant after normalization): %+.2f pp."
+        % (100 * (a9_macro["A9_hands_arms_141"] - macro["AB_artic"])))
+    out("  (iii) vs ABC: the same width: %+.2f pp." % (100 * (a9_macro["A9_pca_142"] - macro["ABC_postural"])))
+out()
+
+# ── A6b ──
+out("## A6b. Native signer cut to 20 sequences per class (Job 2)")
+out()
+if not j2_ready("A6b_ABC_postural", "A6b_ABCD_facial", "A7b_ABC_postural", "A7b_ABCD_facial"):
+    out(NOT_YET)
+else:
+    out("| held-out signer | training sequences, full -> cut | ABC full | ABC cut | change pp (p) "
+        "| ABCD full | ABCD cut | change pp (p) |")
+    out("|---|---|---|---|---|---|---|---|")
+    m6 = {k: [] for k in ("ABC_postural full", "ABC_postural cut", "ABCD_facial full", "ABCD_facial cut")}
+    for s in SIGNERS:
+        t, cells = y[g == s], []
+        for a in ("ABC_postural", "ABCD_facial"):
+            pf_, pc_ = j2_pred("A7b_" + a, s), j2_pred("A6b_" + a, s)
+            af, ac = np.mean(pf_ == t), np.mean(pc_ == t)
+            m6[a + " full"].append(af)
+            m6[a + " cut"].append(ac)
+            cells += [pct(af), pct(ac), "%+.2f (%.3f)" % (100 * (ac - af), mcnemar(pf_, pc_, t)[2])]
+        out("| %s | %d -> %d | %s |" % (SHORT[s], N - n_fold[s], j2["A6b_ABC_postural"][s]["train_sequences"],
+                                       " | ".join(cells)))
+    out("| macro mean | | %s | %s | %+.2f | %s | %s | %+.2f |"
+        % (pct(np.mean(m6["ABC_postural full"])), pct(np.mean(m6["ABC_postural cut"])),
+           100 * (np.mean(m6["ABC_postural cut"]) - np.mean(m6["ABC_postural full"])),
+           pct(np.mean(m6["ABCD_facial full"])), pct(np.mean(m6["ABCD_facial cut"])),
+           100 * (np.mean(m6["ABCD_facial cut"]) - np.mean(m6["ABCD_facial full"]))))
+    out()
+    out("- full = the A7b run (all of signer D, same seed). cut = signer D reduced to 20 random")
+    out("  sequences per class (800), so all four signers contribute about equally. One run each.")
+    out("- Test set: every sequence of the held-out signer, in both columns. p = exact McNemar.")
+    out("- Fold D trains on A, B and C in both columns (identical data and seed), so any change")
+    out("  there is run-to-run noise from the GPU, not an effect of the cut.")
+out()
+
+# ── A10a ──
+out("## A10a. ABC without mirroring (Job 2)")
+out()
+if not j2_ready("A10a_ABC_no_mirror", "A7b_ABC_postural"):
+    out(NOT_YET)
+else:
+    out("| held-out signer | with mirroring | without | change pp | McNemar b / c | p |")
+    out("|---|---|---|---|---|---|")
+    mw, mo = [], []
+    for s in SIGNERS:
+        t, pw, po = y[g == s], j2_pred("A7b_ABC_postural", s), j2_pred("A10a_ABC_no_mirror", s)
+        b, c, p = mcnemar(pw, po, t)
+        mw.append(np.mean(pw == t))
+        mo.append(np.mean(po == t))
+        out("| %s | %s | %s | %+.2f | %d / %d | %.3f |"
+            % (SHORT[s], pct(mw[-1]), pct(mo[-1]), 100 * (mo[-1] - mw[-1]), b, c, p))
+    out("| macro mean | %s | %s | %+.2f | | |" % (pct(np.mean(mw)), pct(np.mean(mo)),
+                                                100 * (np.mean(mo) - np.mean(mw))))
+    out()
+    out("- with = the A7b ABC run. Both use seed 42 and the same augmentation draws. Only the")
+    out("  flip is off. b = right with mirroring and wrong without, c = the reverse.")
+    out("- The letter compares against the unseeded paper run (71.67%). The same-seed pair")
+    out("  above is the cleaner comparison. Mirroring flips 50% of the augmented copies.")
+    out()
+    PW = np.concatenate([j2_pred("A7b_ABC_postural", s) for s in SIGNERS])
+    PO = np.concatenate([j2_pred("A10a_ABC_no_mirror", s) for s in SIGNERS])
+    T = np.concatenate([y[g == s] for s in SIGNERS])
+    focus = ["Dia", "Kalian", "Dimana"]
+    fi = [classes.index(c) for c in focus]
+    out("Dia / Kalian / Dimana, all 4 folds pooled, count with mirroring / without:")
+    out()
+    out("| true \\ predicted | " + " | ".join(focus) + " | any other class |")
+    out("|---|---|---|---|---|")
+    for c_, i_ in zip(focus, fi):
+        cnt = lambda P, j: int(np.sum((T == i_) & (P == j)))
+        oth = lambda P: int(np.sum((T == i_) & ~np.isin(P, fi)))
+        out("| %s | %s | %d / %d |" % (c_, " | ".join("%d / %d" % (cnt(PW, j), cnt(PO, j)) for j in fi),
+                                       oth(PW), oth(PO)))
+    out()
+    with open(os.path.join(OUT_DIR, "a10a_per_class.csv"), "w", newline="", encoding="utf8") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(["class", "n", "acc_with_mirror", "acc_without_mirror", "change_pp"])
+        for k, c_ in enumerate(classes):
+            sel = T == k
+            aw, ao = np.mean(PW[sel] == k), np.mean(PO[sel] == k)
+            wr.writerow([c_, int(sel.sum()), "%.4f" % aw, "%.4f" % ao, "%+.2f" % (100 * (ao - aw))])
+    out("Per-class accuracy with and without mirroring, all folds pooled: a10a_per_class.csv.")
+    out("The writers pick the laterally asymmetric signs from it.")
+out()
+
+# ── A7b embeddings ──
+out("## A7b. Signer identity in the GRU embeddings (Job 2)")
+out()
+emb_path = lambda a, s: os.path.join(EMB_DIR, "%s_%s.npy" % (a, s))
+if not all(os.path.exists(emb_path(a, s)) for a in ("ABC_postural", "ABCD_facial") for s in SIGNERS):
+    out("Not run yet: needs the %s folder from revision_job2.py." % EMB_DIR)
+else:
+    out("The signer-ID probe from A7b, run on the gru_2 output of every sequence (all 4")
+    out("signers, no augmentation). Each model was trained without the fold's held-out signer.")
+    out("Higher means the embedding separates signers more.")
+    out()
+    out("| model trained without | ABC | ABCD | ABCD - ABC (pp) |")
+    out("|---|---|---|---|")
+    for s in SIGNERS:
+        acc_ = {}
+        for a in ("ABC_postural", "ABCD_facial"):
+            E = np.load(emb_path(a, s))
+            assert E.shape[0] == N
+            sc = StandardScaler().fit(E[s_tr])
+            acc_[a] = LogisticRegression(max_iter=1000).fit(sc.transform(E[s_tr]), g[s_tr]).score(
+                sc.transform(E[s_te]), g[s_te])
+        out("| %s | %s | %s | %+.2f |" % (SHORT[s], pct(acc_["ABC_postural"]), pct(acc_["ABCD_facial"]),
+                                         100 * (acc_["ABCD_facial"] - acc_["ABC_postural"])))
+    out("| majority class (signer D) | %s | %s | |" % (pct(base), pct(base)))
+    out()
+    out("t-SNE plots, coloured by signer and by class: a7b_tsne_<held-out signer>.png")
+    out("(revision_figures.py).")
+out()
+
+# ── B5 ──
+out("## B5. Nested LOSO (Job 2)")
+out()
+if not all(j2_ready("B5/%s/%s" % (o, a), keys=[s for s in SIGNERS if s != o]) for o in SIGNERS for a in ARMS):
+    out(NOT_YET)
+else:
+    out("For each outer held-out signer, every arm is trained on two of the other three signers")
+    out("and tested on the third (3 inner folds). The arm with the best inner mean is chosen and")
+    out("scored on the outer signer. Inner runs: one run each, seed 42. Outer score: %s." % source)
+    out()
+    out("| outer held-out signer | inner mean A | AB | ABC | ABCD | chosen | outer accuracy of chosen |")
+    out("|---|---|---|---|---|---|---|")
+    chosen, outer_acc = {}, {}
+    for o in SIGNERS:
+        inner_mean = {a: np.mean([j2_acc("B5/%s/%s" % (o, a), s) for s in SIGNERS if s != o]) for a in ARMS}
+        chosen[o] = max(ARMS, key=lambda a: inner_mean[a])        # a tie keeps the smaller arm
+        outer_acc[o] = seed_stats(chosen[o], o)[0]
+        out("| %s | %s | %s | %s |" % (SHORT[o], " | ".join(pct(inner_mean[a]) for a in ARMS), chosen[o],
+                                       pct(outer_acc[o])))
+    out()
+    out("- Nested estimate (macro mean over the 4 outer folds): %s%%." % pct(np.mean(list(outer_acc.values()))))
+    out("- ABC chosen in %d of 4 outer folds." % sum(c == "ABC_postural" for c in chosen.values()))
+    out("- Not nested (ABC fixed for every fold, as in the paper): %s%%." % pct(macro["ABC_postural"]))
+out()
 
 with open(os.path.join(OUT_DIR, "report.md"), "w", encoding="utf8") as fh:
     fh.write("\n".join(report) + "\n")
-print("\nWrote %s/: report.md, a4_per_class.csv%s"
-      % (OUT_DIR, ", b6_class_signer.csv, b6_dropped.csv" if RAW_DIR else ""))
+print("\nWrote %s/: report.md, a4_per_class.csv%s%s"
+      % (OUT_DIR, ", b6_class_signer.csv, b6_dropped.csv" if RAW_DIR else "",
+         ", a10a_per_class.csv" if j2_ready("A10a_ABC_no_mirror", "A7b_ABC_postural") else ""))

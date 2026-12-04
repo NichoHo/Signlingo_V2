@@ -1,4 +1,4 @@
-# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, B10, X4)
+# JOIV revision: Person 1 results (A1, A10b, A4, A5, A6a, A6b/B6, A7b, A9, A10a, B5, B10, X4)
 
 Source of predictions: phase2_results.json, single run (no seed repetitions yet).
 dataset.npz labels match all 16 saved folds exactly.
@@ -344,3 +344,24 @@ Missing landmarks:
 The step changes are computed from sequence counts, so A -> AB is -3.22 pp, not the
 -3.21 pp you get by subtracting the rounded accuracies.
 Redrawn figure with the y-axis from 0: ablation_bisindo_D_v2.png (revision_figures.py).
+
+## A9. Controls for the 447 -> 142 comparison (Job 2)
+
+Not run yet: needs job2_results.json from revision_job2.py.
+
+## A6b. Native signer cut to 20 sequences per class (Job 2)
+
+Not run yet: needs job2_results.json from revision_job2.py.
+
+## A10a. ABC without mirroring (Job 2)
+
+Not run yet: needs job2_results.json from revision_job2.py.
+
+## A7b. Signer identity in the GRU embeddings (Job 2)
+
+Not run yet: needs the job2_embeddings folder from revision_job2.py.
+
+## B5. Nested LOSO (Job 2)
+
+Not run yet: needs job2_results.json from revision_job2.py.
+
