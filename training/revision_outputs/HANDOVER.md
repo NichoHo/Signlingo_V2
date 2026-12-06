@@ -102,6 +102,8 @@ Signer letters here are the code's and the paper's (set by filename): A = `21.np
 - **The other two non-native signers (reported by them):** each recorded everything on one day, starting and stopping the camera for each take. One session each.
 - **Signer D:** one native signer, from a Kaggle dataset. Its session structure is whatever that dataset documents.
 - A session-disjoint split is impossible for A, B and C, because each has only one session. Use the letter's fallback text and describe the sessions as above. Add that takes of a word were recorded one after another, so the 80/10/10 split puts neighbouring takes of the same word and signer in both training and test. The 98.64% is an upper bound for seen-signer accuracy.
+- The LOSO results are already session-disjoint by construction. Each session belongs to one signer, so holding out a signer holds out all of that signer's sessions. The reviewer's worry (neighbouring takes in both training and test) can only happen in the 80/10/10 split behind 98.64%, not in LOSO. Say this in the B8 reply.
+- Two clauses in the letter point to a session split that does not exist and must be reworded. A6e: the last sentence ("A session-disjoint version of this split is reported in response to Reviewer B, comment 8"). B7: the clause "and a session-disjoint split is now reported as well (see comment 8)". Point them to the B8 reply instead. Everything else in A6e, A7c and B7 stays as written.
 - Side fact: 7 of Signer A's uncut videos also sit in the data folders. They are the 7 "unclassifiable" files that `prepare_features` drops, so they do not affect any result.
 
 ## Other code facts the writers need
